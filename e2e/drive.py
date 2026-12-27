@@ -92,9 +92,12 @@ def on_server():
 
 def run() -> None:
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
-    find("Address")
-    picture("sign-in")
     fields = phone(className="android.widget.EditText")
+    if not fields.wait(timeout=60):
+        tell()
+        raise AssertionError("The app didn't start")
+    picture("sign-in")
+    tell()
     for i, text in enumerate(("10.0.2.2:8096", "demo", "wrong")):
         fields[i].set_text(text)
     phone.press("back")

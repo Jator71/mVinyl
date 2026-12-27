@@ -35,7 +35,9 @@ login = call("POST", "/Users/AuthenticateByName", {"Username": "demo", "Pw": "de
 headers["Authorization"] += f', Token="{login["AccessToken"]}"'
 user = login["User"]["Id"]
 call("POST", "/Library/VirtualFolders?name=Music&collectionType=music&paths=/music&refreshLibrary=true", {"LibraryOptions": {"PathInfos": [{"Path": "/music"}]}})
+time.sleep(3)
 songs = lambda: call("GET", f"/Items?userId={user}&recursive=true&includeItemTypes=Audio&sortBy=SortName")["Items"]
+call("POST", "/Library/Refresh")  # sometimes adding the folder doesn't start it
 found = wait("the songs", lambda: (now := songs()) and len(now) == 52 and now)
 for name, part in (("Quiet nights", found[:5]), ("Road trip", found[20:28])):
     call("POST", "/Playlists", {"Name": name, "Ids": [song["Id"] for song in part], "UserId": user, "MediaType": "Audio"})

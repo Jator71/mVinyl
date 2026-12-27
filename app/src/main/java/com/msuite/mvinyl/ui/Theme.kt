@@ -1,8 +1,10 @@
 package com.msuite.mvinyl.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,7 +50,8 @@ fun MVinylTheme(content: @Composable () -> Unit) = MaterialTheme(
         error = Palette.Red,
         onError = Palette.Navy,
     ),
-    content = content,
+    // Outside a card or bar, Material would write in black.
+    content = { CompositionLocalProvider(LocalContentColor provides Palette.White, content = content) },
 )
 
 /** The few icons the app needs, from Google's Material Icons (Apache License 2.0). The full set would be a large library. */
