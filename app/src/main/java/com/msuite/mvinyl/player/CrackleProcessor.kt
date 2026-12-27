@@ -20,6 +20,8 @@ class CrackleProcessor(private val on: () -> Boolean) : BaseAudioProcessor() {
     }
 
     override fun queueInput(input: ByteBuffer) {
+        // The player also hands over its shared empty buffer, which can't be copied into itself.
+        if (!input.hasRemaining()) return
         val output = replaceOutputBuffer(input.remaining())
         val crackle = crackle
         val channels = inputAudioFormat.channelCount
