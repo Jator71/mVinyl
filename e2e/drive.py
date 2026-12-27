@@ -34,6 +34,15 @@ def picture(name: str) -> None:
     print("picture", name, flush=True)
 
 
+def tell() -> None:
+    """What is on the screen, for the log."""
+    print(phone.app_current(), playing())
+    for node in re.findall(r"<node [^>]*>", phone.dump_hierarchy()):
+        words = re.findall(r' (?:text|content-desc|hint)="([^"]+)"', node)
+        if words:
+            print("  ", re.search(r'class="([^"]*)"', node).group(1).split(".")[-1], words)
+
+
 def find(text: str, seconds: float = 20):
     """Something with this text, or with this description for a screen reader."""
     end = time.time() + seconds
@@ -43,6 +52,7 @@ def find(text: str, seconds: float = 20):
                 return item
         time.sleep(0.3)
     picture("missing")
+    tell()
     raise AssertionError(f"“{text}” isn't on the screen")
 
 
@@ -66,6 +76,7 @@ def wait(what: str, ready, seconds: float = 30):
             return value
         time.sleep(0.5)
     picture("failed")
+    tell()
     raise AssertionError(f"{what}: {playing()}")
 
 
