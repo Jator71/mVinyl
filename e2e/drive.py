@@ -41,6 +41,8 @@ def tell() -> None:
         words = re.findall(r' (?:text|content-desc|hint)="([^"]+)"', node)
         if words:
             print("  ", re.search(r'class="([^"]*)"', node).group(1).split(".")[-1], words)
+    log = [line for line in adb("logcat", "-d", "-v", "brief").splitlines() if re.search(r"ExoPlayer|AndroidRuntime|AudioTrack|AudioFlinger|MediaCodec", line)]
+    print("\n".join(log[-60:]))
 
 
 def find(text: str, seconds: float = 20):
