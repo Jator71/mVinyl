@@ -60,6 +60,20 @@ def tap(text: str) -> None:
     find(text).click()
 
 
+def hide_keyboard() -> None:
+    # Without a keyboard this would leave the page.
+    if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        phone.press("back")
+        time.sleep(1)
+
+
+def open_player() -> None:
+    """Taps the song at the bottom. Its name can also be in a list above."""
+    song = playing()[1]
+    find(song)
+    max(phone(text=song), key=lambda item: item.info["bounds"]["bottom"]).click()
+
+
 def playing():
     """The state and the song, as the system sees them, so as on the lock screen."""
     said = adb("shell", "dumpsys", "media_session")
@@ -100,11 +114,11 @@ def run() -> None:
     tell()
     for i, text in enumerate(("10.0.2.2:8096", "demo", "wrong")):
         fields[i].set_text(text)
-    phone.press("back")
+    hide_keyboard()
     tap("Sign in")
     find("The name or password is wrong.")
     fields[2].set_text("demo")
-    phone.press("back")
+    hide_keyboard()
     tap("Sign in")
     find("Ada Quill")
     picture("artists")
@@ -132,7 +146,7 @@ def run() -> None:
     wait("plays", is_on)
     assert playing()[1] == "Harbour Garden", playing()
     wait("the server knows", lambda: on_server() == "Harbour Garden")
-    phone(text="Harbour Garden")[-1].click()
+    open_player()
     find("Lyrics")
     time.sleep(3)
     picture("playing")
@@ -161,7 +175,6 @@ def run() -> None:
     wait("goes on in the background", lambda: is_on() and playing()[1] != before, 60)
     phone.screen_on()
     phone.swipe_ext("up")
-    now = playing()[1]
     wait("the server follows", lambda: on_server() == playing()[1])
     phone.open_notification()
     time.sleep(2)
@@ -184,8 +197,7 @@ def run() -> None:
     tap("Play everything at random")
     wait("plays at random", is_on)
     time.sleep(2)
-    song = playing()[1]
-    phone(text=song)[-1].click()
+    open_player()
     find("Random is on")
     picture("single")
     time.sleep(3)
@@ -198,7 +210,7 @@ def run() -> None:
     tap("Search")
     phone(className="android.widget.EditText").set_text("harbour")
     find("Harbour Lights")
-    phone.press("back")
+    hide_keyboard()
     picture("search")
 
     # After Android has closed the app, the last queue is still there.
@@ -217,7 +229,7 @@ def run() -> None:
     find("Night Bus")
     picture("tablet-albums")
     wait("still there", lambda: playing()[1])
-    phone(text=playing()[1])[-1].click()
+    open_player()
     find("Lyrics")
     picture("tablet-playing")
 

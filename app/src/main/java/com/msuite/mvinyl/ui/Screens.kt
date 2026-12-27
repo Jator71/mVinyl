@@ -46,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -73,8 +74,10 @@ fun MVinylScreens(vm: AppViewModel) = BoxWithConstraints(Modifier.fillMaxSize().
     }
     BackHandler(vm.canGoBack) { vm.back() }
 
+    val covered = vm.showPlayer && vm.playback.song != null
     if (vm.server == null) SignInPage(vm)
-    else Row(Modifier.fillMaxSize()) {
+    // A screen reader shouldn't find what is under the playing screen.
+    else Row(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)) {
         if (wide) NavigationRail(containerColor = Palette.Card) {
             for (tab in Tab.entries) NavigationRailItem(vm.page == Page.Home && vm.tab == tab, { choose(vm, tab) }, { Icon(iconOf(tab), null) }, label = { Text(tab.label) })
         }
@@ -93,7 +96,7 @@ fun MVinylScreens(vm: AppViewModel) = BoxWithConstraints(Modifier.fillMaxSize().
         ) { inner -> Box(Modifier.padding(inner).consumeWindowInsets(inner)) { CurrentPage(vm) } }
     }
 
-    AnimatedVisibility(vm.showPlayer && vm.playback.song != null, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
+    AnimatedVisibility(covered, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
         BackHandler { if (vm.showQueue) vm.showQueue = false else vm.showPlayer = false }
         Box(Modifier.fillMaxSize()) {
             NowPlaying(vm, sideBySide = this@BoxWithConstraints.maxWidth > this@BoxWithConstraints.maxHeight)
