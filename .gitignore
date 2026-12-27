@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+captures/
+local.properties
+*.iml
+.DS_Store
+
+# Signing keys never go in this repository: it is public, and whoever has the key could make a fake update.
+*.keystore
+*.jks
+*.p12
