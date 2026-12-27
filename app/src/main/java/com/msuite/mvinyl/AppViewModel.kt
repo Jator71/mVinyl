@@ -182,6 +182,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val crackle get() = app.crackle
     fun turnCrackle(on: Boolean) = app.turnCrackle(on)
 
+    /** Whether the playing screen shows a 45 with the song on its label in place of the album art. */
+    var showSingle by mutableStateOf(store.showSingle); private set
+
+    fun turnSingle(on: Boolean) {
+        store.showSingle = on
+        showSingle = on
+    }
+
     // ------------------------------------------------------------------------------------------------------ favorites
 
     /** What was changed here, because the lists still have the old state. */

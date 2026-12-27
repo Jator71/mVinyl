@@ -50,3 +50,42 @@ jobs:
         run: >
           gh release create "build-${{ github.run_number }}" "mvinyl-${{ github.run_number }}.apk"
           --target "$GITHUB_SHA" --title "mVinyl 0.1.${{ github.run_number }}" --generate-notes
+
+  # Uses the app on an emulated phone and tablet with a real Jellyfin, and keeps pictures of the screens.
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mvinyl-apk
+      - name: Set up Jellyfin with made-up music
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+          pip install -q pillow uiautomator2
+          python e2e/music.py music
+          docker run -d -p 8096:8096 -v "$PWD/music:/music:ro" jellyfin/jellyfin:12.4.0
+          python e2e/jellyfin.py http://localhost:8096
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: python e2e/drive.py mvinyl-*.apk pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 7

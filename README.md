@@ -7,6 +7,7 @@ A music player for Android phones and tablets. It plays the music on your own se
 - Play by artist, album or playlist, or everything at random
 - Random and repeat modes, and a queue you can change
 - Album art, also on the lock screen
+- Or, in place of the album art, a turning 45 with the song on its label
 - Lyrics when you want them, following the song if the server knows the times
 - The crackle of a record under the music, if you like
 - Search and favorites

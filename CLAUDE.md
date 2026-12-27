@@ -8,6 +8,7 @@ mVinyl is the audio-only player of the mSuite apps, for Android phones and table
 - Play by artist, album, playlist or at random. Album art while playing. Random and repeat modes. Lyrics as an option.
 - It signs in to mHub, Jellyfin and Emby.
 - A switch for the crackle of a record under the music, off by default. The sound is made in the app (`Crackle.kt`), so there is no recording to license.
+- A switch that shows a 45 with the song, artist and album on its label in place of the album art, also off by default (`ui/Records.kt`).
 - Android only for now, but other devices are possible later.
 - Downloads and Android Auto come after the first version, then maybe TV.
 
@@ -21,5 +22,7 @@ mVinyl is the audio-only player of the mSuite apps, for Android phones and table
 
 ## Checking
 `./gradlew :core:test :app:lintRelease :app:assembleRelease`, as CI does. `RealServerTest` runs against real servers (see `core/build.gradle.kts`): Jellyfin 12.4 and Emby 4.10 in Docker passed on 2026-12-27.
+
+The second CI job uses the app on an emulator with a real Jellyfin and made-up music (`e2e/`), and keeps pictures of every screen. Look at them after a change to the screens.
 
 Every push to `main` becomes a release. The signing key is only in the repository's secrets (`MVINYL_KEYSTORE_BASE64`, `MVINYL_KEYSTORE_PASSWORD`). Another key would mean that nobody can update.

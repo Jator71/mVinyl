@@ -49,6 +49,10 @@ class Store(context: Context) {
         get() = prefs.getBoolean("crackle", false)
         set(value) = prefs.edit { putBoolean("crackle", value) }
 
+    var showSingle: Boolean
+        get() = prefs.getBoolean("single", false)
+        set(value) = prefs.edit { putBoolean("single", value) }
+
     var shuffle: Boolean
         get() = prefs.getBoolean("shuffle", false)
         set(value) = prefs.edit { putBoolean("shuffle", value) }

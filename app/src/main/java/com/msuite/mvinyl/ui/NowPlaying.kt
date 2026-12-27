@@ -1,10 +1,5 @@
 package com.msuite.mvinyl.ui
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -42,11 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -54,7 +45,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import com.msuite.mvinyl.AppViewModel
@@ -94,29 +84,8 @@ fun NowPlaying(vm: AppViewModel, sideBySide: Boolean) {
 private fun Middle(vm: AppViewModel, song: Song) = when {
     vm.showQueue -> QueueList(vm)
     vm.showLyrics -> LyricsView(vm, song)
-    else -> Record(song.imageUrl, vm.playback.playing && !vm.playback.loading)
-}
-
-/** The cover as a sleeve, with the record looking out. It turns while the song plays. */
-@Composable
-private fun Record(imageUrl: String?, turning: Boolean) = BoxWithConstraints(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-    val sleeve = min(maxWidth / 1.16f, maxHeight)
-    val angle = remember { Animatable(0f) }
-    LaunchedEffect(turning) {
-        if (turning) angle.animateTo(angle.value + 360, infiniteRepeatable(tween(4000, easing = LinearEasing)))
-        else angle.snapTo(angle.value % 360)
-    }
-    Box(Modifier.size(sleeve * 1.16f, sleeve)) {
-        Canvas(Modifier.size(sleeve * 0.94f).offset(sleeve * 0.22f, sleeve * 0.03f).rotate(angle.value)) {
-            drawCircle(Color(0xFF05080F))
-            for (groove in 9..19) drawCircle(Color(0x18FFFFFF), size.minDimension / 2 * groove / 20f, style = Stroke(1f))
-            // Light on the grooves, so that one can see it turn.
-            drawCircle(Brush.sweepGradient(listOf(Color.Transparent, Color(0x30FFFFFF), Color.Transparent, Color.Transparent, Color(0x30FFFFFF), Color.Transparent, Color.Transparent)))
-            drawCircle(Palette.Gold, size.minDimension * 0.17f)
-            drawCircle(Palette.Navy, size.minDimension * 0.02f)
-        }
-        Cover(imageUrl, Modifier.size(sleeve).shadow(16.dp, RoundedCornerShape(8.dp)), 1000)
-    }
+    vm.showSingle -> Single(song, vm.playback.playing && !vm.playback.loading)
+    else -> Sleeve(song.imageUrl, vm.playback.playing && !vm.playback.loading)
 }
 
 @Composable

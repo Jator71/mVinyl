@@ -111,15 +111,10 @@ fun SettingsPage(vm: AppViewModel) = Column(Modifier.fillMaxSize().verticalScrol
         }
     }
     OutlinedButton({ vm.signInError = null; vm.open(Page.AddServer) }) { Text("Add a server") }
-    Text("Sound", Modifier.padding(top = 24.dp), color = Palette.Cyan, style = MaterialTheme.typography.labelLarge)
+    Text("Playing", Modifier.padding(top = 24.dp), color = Palette.Cyan, style = MaterialTheme.typography.labelLarge)
+    SwitchRow("Show a 45 in place of the album art", "A turning record with the song, artist and album on its label.", vm.showSingle, vm::turnSingle)
     val crackle by vm.crackle.collectAsStateWithLifecycle()
-    Row(Modifier.fillMaxWidth().toggleable(crackle, role = Role.Switch, onValueChange = vm::turnCrackle).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text("Sound of a record")
-            Text("Plays soft crackles and pops under the music. Your files aren't changed.", color = Palette.Muted, style = MaterialTheme.typography.bodySmall)
-        }
-        Switch(crackle, null)
-    }
+    SwitchRow("Sound of a record", "Soft crackles and pops under the music. Your files aren't changed.", crackle, vm::turnCrackle)
     Text("mVinyl ${BuildConfig.VERSION_NAME}", Modifier.padding(top = 24.dp), color = Palette.Muted, style = MaterialTheme.typography.bodySmall)
 
     leaving?.let { session ->
@@ -131,4 +126,15 @@ fun SettingsPage(vm: AppViewModel) = Column(Modifier.fillMaxSize().verticalScrol
             text = { Text("Your music and playlists stay on the server.") },
         )
     }
+}
+
+@Composable
+private fun SwitchRow(name: String, detail: String, on: Boolean, turn: (Boolean) -> Unit) = Row(
+    Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = turn).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f).padding(end = 16.dp)) {
+        Text(name)
+        Text(detail, color = Palette.Muted, style = MaterialTheme.typography.bodySmall)
+    }
+    Switch(on, null)
 }
