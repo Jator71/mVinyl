@@ -8,7 +8,7 @@ mVinyl is the audio-only player of the mSuite apps, for Android phones and table
 - Play by artist, album, playlist or at random. Album art while playing. Random and repeat modes. Lyrics as an option.
 - It signs in to mHub, Jellyfin and Emby.
 - A switch for the crackle of a record under the music, off by default. The sound is made in the app (`Crackle.kt`), so there is no recording to license.
-- A switch that shows a 45 with the song, artist and album on its label in place of the album art, also off by default (`ui/Records.kt`).
+- A switch that shows a turning 45 in place of the cover, also off by default (`ui/Records.kt`). The album art fills its label, not the grooves (Jay, 2026-12-28); only an album without art gets a printed label with the song, artist and album.
 - Android only for now, but other devices are possible later.
 - Downloads and Android Auto come after the first version, then maybe TV.
 

@@ -13,19 +13,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import coil.compose.AsyncImage
+import com.msuite.mvinyl.core.MusicServer
 import com.msuite.mvinyl.core.Song
 
 private val Black = Color(0xFF05080F)
@@ -79,21 +87,37 @@ fun Sleeve(imageUrl: String?, turning: Boolean) = BoxWithConstraints(Modifier.fi
 
 private val labels = listOf(Color(0xFFF5B82E), Color(0xFFE4572E), Color(0xFF22D3EE), Color(0xFFF5F8FC), Color(0xFF7BC47F), Color(0xFFF29CB7))
 
-/** An old single, with its large hole and the song on its label. Each album has a label color of its own. */
+/**
+ * An old single, with its large hole and the album art as its label. An album without art gets a printed label with the
+ * song on it, in a color of its own.
+ */
 @Composable
 fun Single(song: Song, turning: Boolean) = BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
     val size = min(maxWidth, maxHeight)
-    // Slower than a real one, or nobody could read the label.
+    val art = song.imageUrl
+    var noArt by remember(art) { mutableStateOf(art == null) }
+    // Slower than a real one, or nobody could make out the label.
     Box(Modifier.size(size).turning(turning, 9000), contentAlignment = Alignment.Center) {
         val paper = labels[Math.floorMod((song.album + song.albumArtist?.name).hashCode(), labels.size)]
         Canvas(Modifier.fillMaxSize()) {
             disc(LABEL)
             val radius = this.size.minDimension / 2
             drawCircle(paper, radius * LABEL)
-            drawCircle(Palette.Navy, radius * (LABEL - 0.025f), style = Stroke(radius * 0.006f))
-            drawCircle(Palette.Navy, radius * HOLE)
-            drawCircle(Color(0x40000000), radius * HOLE, style = Stroke(radius * 0.012f))
+            if (noArt) drawCircle(Palette.Navy, radius * (LABEL - 0.025f), style = Stroke(radius * 0.006f))
         }
+        if (noArt) Print(song, size)
+        else AsyncImage(MusicServer.sized(art, 600), null, Modifier.size(size * LABEL).clip(CircleShape), onError = { noArt = true }, contentScale = ContentScale.Crop)
+        Canvas(Modifier.size(size * HOLE)) {
+            drawCircle(Palette.Navy)
+            drawCircle(Color(0x40000000), style = Stroke(this.size.minDimension * 0.07f))
+        }
+    }
+}
+
+/** What a printed label says. `size` is that of the whole record. */
+@Composable
+private fun Print(song: Song, size: Dp) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         val room = size * ((LABEL - HOLE) / 2)
         val middle = size * ((LABEL + HOLE) / 4)
         // The label gets narrower towards its edge.

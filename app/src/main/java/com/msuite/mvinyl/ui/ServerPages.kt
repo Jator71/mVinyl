@@ -112,7 +112,7 @@ fun SettingsPage(vm: AppViewModel) = Column(Modifier.fillMaxSize().verticalScrol
     }
     OutlinedButton({ vm.signInError = null; vm.open(Page.AddServer) }) { Text("Add a server") }
     Text("Playing", Modifier.padding(top = 24.dp), color = Palette.Cyan, style = MaterialTheme.typography.labelLarge)
-    SwitchRow("Show a 45 in place of the album art", "A turning record with the song, artist and album on its label.", vm.showSingle, vm::turnSingle)
+    SwitchRow("Show a 45 in place of the cover", "A turning record with the album art as its label.", vm.showSingle, vm::turnSingle)
     val crackle by vm.crackle.collectAsStateWithLifecycle()
     SwitchRow("Sound of a record", "Soft crackles and pops under the music. Your files aren't changed.", crackle, vm::turnCrackle)
     Text("mVinyl ${BuildConfig.VERSION_NAME}", Modifier.padding(top = 24.dp), color = Palette.Muted, style = MaterialTheme.typography.bodySmall)

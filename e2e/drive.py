@@ -192,7 +192,7 @@ def run() -> None:
         tap("Back")
         time.sleep(0.5)
     tap("Settings")
-    tap("Show a 45 in place of the album art")
+    tap("Show a 45 in place of the cover")
     tap("Sound of a record")
     picture("settings")
     tap("Back")
