@@ -188,14 +188,12 @@ def run() -> None:
     # The switches.
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
     time.sleep(1)
-    if phone(description="Close").exists:
-        tap("Close")
+    phone(description="Close").click_exists()
     # The page under the player only counts once the player has slid away, so wait for either button.
     end = time.time() + 30
     while time.time() < end and not phone(description="Settings").exists:
-        if phone(description="Back").exists:
-            tap("Back")
-        time.sleep(0.5)
+        phone(description="Back").click_exists()
+        time.sleep(1)
     tap("Settings")
     tap("Show a 45 in place of the cover")
     tap("Sound of a record")
