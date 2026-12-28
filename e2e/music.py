@@ -49,7 +49,9 @@ def main(folder: Path) -> None:
                 by = LIBRARY[t % 5][0] if artist == "Various Artists" else artist
                 file = place / f"{t:02d} - {title}.{kind}"
                 tags = dict(title=title, artist=by, album_artist=artist, album=album, date=year, track=f"{t}/{count}")
-                jobs.append(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"sine=f={220 + n * 20 + t * 30}:d={20 + t * 3}", "-ac", "2",
+                # The first song played is looked at for a while, on an emulator that can be slow.
+                seconds = 90 if album == "Harbour Lights" and t == 1 else 20 + t * 3
+                jobs.append(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"sine=f={220 + n * 20 + t * 30}:d={seconds}", "-ac", "2",
                              *([] if kind == "flac" else ["-b:a", "128k"]), *[x for key, value in tags.items() for x in ("-metadata", f"{key}={value}")], str(file)])
                 if album == "Harbour Lights" and t < 4:  # two with times, one without
                     lines = [f"[00:{2 + i * 3:02d}.50]{line}" if t < 3 else line for i, line in enumerate(LYRICS)]

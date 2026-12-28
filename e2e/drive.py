@@ -18,7 +18,7 @@ pictures.mkdir(parents=True, exist_ok=True)
 
 
 def adb(*args: str) -> str:
-    return subprocess.run(["adb", *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["adb", *args], check=True, capture_output=True, encoding="utf-8", errors="replace").stdout
 
 
 adb("install", "-r", apk)
@@ -59,7 +59,11 @@ def find(text: str, seconds: float = 20):
 
 
 def tap(text: str) -> None:
-    find(text).click()
+    # Between finding and pressing it, the page can still move.
+    for _ in range(5):
+        if find(text).click_exists():
+            return
+    raise AssertionError(f"“{text}” can't be pressed")
 
 
 def hide_keyboard() -> None:
@@ -71,9 +75,20 @@ def hide_keyboard() -> None:
 
 def open_player() -> None:
     """Taps the song at the bottom. Its name can also be in a list above."""
-    song = playing()[1]
-    find(song)
-    max(phone(text=song), key=lambda item: item.info["bounds"]["bottom"]).click()
+    find("Next song")
+    time.sleep(1)
+
+    def opened():
+        if phone(description="Queue").exists:
+            return True
+        at = [item["bounds"] for item in phone(text=playing()[1]).info_list()]
+        if at:
+            lowest = max(at, key=lambda bounds: bounds["bottom"])
+            phone.click((lowest["left"] + lowest["right"]) // 2, (lowest["top"] + lowest["bottom"]) // 2)
+            time.sleep(2)
+        return phone(description="Queue").exists
+
+    wait("the player opens", opened)
 
 
 def playing():
@@ -176,7 +191,7 @@ def run() -> None:
     before = playing()[1]
     phone.press("home")
     phone.screen_off()
-    wait("goes on in the background", lambda: is_on() and playing()[1] != before, 60)
+    wait("goes on in the background", lambda: is_on() and playing()[1] != before, 120)
     phone.screen_on()
     phone.swipe_ext("up")
     wait("the server follows", lambda: on_server() == playing()[1])
