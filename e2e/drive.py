@@ -188,8 +188,11 @@ def run() -> None:
     time.sleep(1)
     if phone(description="Close").exists:
         tap("Close")
-    while phone(description="Back").exists:
-        tap("Back")
+    # The page under the player only counts once the player has slid away, so wait for either button.
+    end = time.time() + 30
+    while time.time() < end and not phone(description="Settings").exists:
+        if phone(description="Back").exists:
+            tap("Back")
         time.sleep(0.5)
     tap("Settings")
     tap("Show a 45 in place of the cover")
