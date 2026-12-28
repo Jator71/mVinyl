@@ -170,7 +170,9 @@ def run() -> None:
     phone.press("back")
     tap("Random is on")
 
-    # Goes on by itself, with the app away and the screen off.
+    # Goes on by itself, with the app away and the screen off. Repeating, because random may have led to the last song.
+    tap("Repeat is off")
+    find("Repeats everything")
     before = playing()[1]
     phone.press("home")
     phone.screen_off()
