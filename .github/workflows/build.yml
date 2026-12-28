@@ -1,0 +1,95 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # for the release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      # The key only exists in this repository's secrets. Pull requests from forks don't get them, and are signed with a
+      # throwaway key.
+      - name: Get the signing key
+        env:
+          KEYSTORE: ${{ secrets.MVINYL_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/mvinyl.keystore"
+            echo "MVINYL_KEYSTORE=$RUNNER_TEMP/mvinyl.keystore" >> "$GITHUB_ENV"
+          fi
+      - name: Test and build
+        env:
+          MVINYL_KEYSTORE_PASSWORD: ${{ secrets.MVINYL_KEYSTORE_PASSWORD }}
+        run: ./gradlew --no-daemon :core:test :app:lintRelease :app:assembleRelease
+      - run: cp app/build/outputs/apk/release/app-release.apk "mvinyl-${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mvinyl-apk
+          path: mvinyl-*.apk
+          retention-days: 7
+      # Every push to main becomes a release, to download on the phone. Without the key it couldn't be updated later, so
+      # then there is none.
+      - name: Publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.MVINYL_KEYSTORE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "build-${{ github.run_number }}" "mvinyl-${{ github.run_number }}.apk"
+          --target "$GITHUB_SHA" --title "mVinyl 0.1.${{ github.run_number }}" --generate-notes
+
+  # Uses the app on an emulated phone and tablet with a real Jellyfin, and keeps pictures of the screens.
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mvinyl-apk
+      - name: Set up Jellyfin with made-up music
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+          pip install -q pillow uiautomator2
+          python e2e/music.py music
+          docker run -d -p 8096:8096 -v "$PWD/music:/music:ro" jellyfin/jellyfin:12.4
+          python e2e/jellyfin.py http://localhost:8096
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: python e2e/drive.py mvinyl-*.apk pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 7
